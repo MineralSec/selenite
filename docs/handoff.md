@@ -31,6 +31,8 @@ User docs for what's built: `docs/enforcement.md`, `self-protection.md`, `bypass
 
 ## Next
 
+**Detection v2** (`docs/plan-detection-v2.md`, DECISIONS #175): D0 is done; continue with D1 (the secrets engine).
+
 Phase C is done. What remains is listed in `docs/phase-c-dod.md` → "Still open" and in `docs/MAINTAINER_TODO.md`: the maintainer's real-agent captures (`helmlock hook-fields`), one run per real SIEM, pinning the pySigma tools, managed paths on real machines, and the release. Act on what they report; anything new beyond Phase C needs a plan the maintainer approves.
 
 C8 building blocks to reuse: `Control::policy_signing_key` (seal a per-org key the same way for the approval-answer key), `upgrade_once` in `crates/store/src/pg.rs` (additive org tables go in `migrations-pg/0003_anchoring.sql` or a new `IF NOT EXISTS` file), `device_of` in `crates/server/src/team.rs` (device bearer auth), and `fetch_policy_key` in `crates/cli/src/login.rs` (pin at login).

@@ -547,7 +547,7 @@ These record the design in `docs/plan-phase-c.md`, built on the research in `doc
 128. **Provenance as named conditions, not an expression language.**
      - The conditions are `after_injection`, `untrusted_input`, `secret_flow` (pre-execution adds `@file`, redirections and resolvable `$VAR` references), `secret_destination`, `first_contact` and `canary`, all ANDed.
      - Every condition is a documented, tested function that the simulator can explain, and there is no parser to probe.
-     - OR is written as two rules. CEL is the candidate if users need more. Gryph uses CEL and Prismor a custom `when:` language.
+     - OR is written as two rules. CEL is the candidate if users need more. Gryph uses CEL and another tool a custom `when:` language.
      - Pending D5.
 129. **Session context is a fold of the session spool, cached in a MAC-protected state file.**
      - The spool is append-only, written only by the hook, and already holds post-tool outputs, so there is nothing new to trust.
@@ -592,7 +592,7 @@ These record the design in `docs/plan-phase-c.md`, built on the research in `doc
        - `CEF:0` and RFC 5424 over TLS for syslog;
        - OCSF 1.10 by default, with 1.8 selectable (pending D13);
        - Standard Webhooks headers added to webhooks.
-     - Prismor's generic sinks run synchronously in the hook with no retry, and Gryph has stdout only.
+     - Another tool's generic sinks run synchronously in the hook with no retry, and Gryph has stdout only.
 135. **The detection content pack has Sigma (spec v2.1) as its source of truth: our own rules, Apache-2.0.**
      - Nothing is copied from SigmaHQ (DRL 1.1) or Elastic (Elastic License v2).
      - Splunk, Sentinel and Elastic content is generated with pinned pySigma backends in a CI-only job.
@@ -1107,3 +1107,21 @@ The maintainer installed glassbox into their own Claude Code and tried enforceme
      - History and range scans don't check identities any more.
      - Commits made in this clone only get a **warning** (not a block) for a public email or a non-UTC timezone, so the maintainer's own details can't slip in unnoticed. The maintainer's clone keeps committing with the noreply address and `TZ=UTC`.
      - File contents are scanned as before: secrets, personal paths, email addresses in files, and the maintainer's own patterns.
+
+## Detection v2: the plan (2026-12-12)
+
+175. **Detection v2 upgrades helmlock's detection logic in seven milestones** (`docs/plan-detection-v2.md`, approved 2026-12-12):
+     - D0: the plan, and MITRE ATLAS in the controls catalog;
+     - D1: a data-driven secrets engine with a keyword prefilter, entropy and about 100 curated types;
+     - D2: `classes` and `origin` on events;
+     - D3: persistence, privilege-escalation, credential-access, reconnaissance, security-bypass, database and supply-chain rules;
+     - D4: lethal trifecta, memory poisoning, runaway limits, PII;
+     - D5: skills and plugins scanning;
+     - D6: a scored detection corpus with per-rule precision and recall thresholds in CI.
+
+     Quality over count: no rule without an explanation, controls, and positive and negative cases.
+     - **MITRE ATLAS** is the third verified framework in `controls.toml`: 22 techniques, checked against MITRE's published data (`atlas-data`, v2026.11, format 6.2.0).
+       - The current release renamed several techniques and dropped two older ids (AML.T0057, AML.T0104), so the ids were checked against v2026.11, not the older 5.x file.
+       - Titles are MITRE's technique names, because those are the identifiers.
+     - **Secret patterns** are our own. Where one is adapted from gitleaks (MIT), its license and attribution go into `NOTICE` and the secrets data file, as the license requires.
+     - **One-time edit of history docs:** passages in `docs/research/phase-c.md`, `docs/plan-phase-c.md`, `docs/status.md` and two earlier entries here (#128, #134) were reworded to describe other tools in generic terms. This is the only exception to "append-only"; the git history is unchanged.

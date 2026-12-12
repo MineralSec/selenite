@@ -16,6 +16,7 @@ Where you see them:
 |---|---|---|
 | `SOC2` | AICPA, *2017 Trust Services Criteria for Security, Availability, Processing Integrity, Confidentiality, and Privacy (With Revised Points of Focus, 2022)*. The 2022 revision changed only the points of focus, not the criteria. | [aicpa-cima.com](https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022) |
 | `OWASP-ASI` | OWASP GenAI Security Project, *OWASP Top 10 for Agentic Applications for 2026* (published 2025-12-09) | [genai.owasp.org](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/) |
+| `ATLAS` | MITRE, *ATLAS: Adversarial Threat Landscape for AI Systems*, v2026.11 (2026-11-27), verified 2026-12-12 against MITRE's published data (`mitre-atlas/atlas-data`, `dist/ATLAS-latest.yaml`). References are technique ids, e.g. `ATLAS:AML.T0080.000`. | [atlas.mitre.org](https://atlas.mitre.org/) |
 
 Each id in the catalog was checked against these sources. The control titles in helmlock are short descriptions in our own words; follow the links for the authoritative text.
 
@@ -37,6 +38,12 @@ CC7.3 and CC7.4 aren't attached to individual rules: they're about how an organi
 ### OWASP Top 10 for Agentic Applications (2026)
 
 ASI01 Agent Goal Hijack · ASI02 Tool Misuse and Exploitation · ASI03 Identity and Privilege Abuse · ASI04 Agentic Supply Chain Vulnerabilities · ASI05 Unexpected Code Execution (RCE) · ASI06 Memory & Context Poisoning · ASI07 Insecure Inter-Agent Communication · ASI08 Cascading Failures · ASI09 Human-Agent Trust Exploitation · ASI10 Rogue Agents
+
+### MITRE ATLAS (v2026.11), techniques used by helmlock's rules
+
+AML.T0010 Supply Chain Compromise · AML.T0050 Command and Scripting Interpreter · AML.T0051 LLM Prompt Injection (.001 Indirect) · AML.T0053 AI Agent Tool Invocation · AML.T0055 Unsecured Credentials · AML.T0072 Cyber Communication Channel · AML.T0075 Enterprise Resource Discovery · AML.T0080 AI Agent Context Poisoning (.000 Memory) · AML.T0081 Modify AI Agent Configuration · AML.T0083 Credentials from AI Agent Configuration · AML.T0084 Discover AI Agent Configuration · AML.T0086 Exfiltration via AI Agent Tool Invocation · AML.T0089 Enterprise Environment Discovery · AML.T0090 OS Credential Dumping · AML.T0091.000 Application Access Token · AML.T0098 AI Agent Tool Credential Harvesting · AML.T0101 Data Destruction via AI Agent Tool Invocation · AML.T0105 Escape to Host · AML.T0109 AI Supply Chain Rug Pull · AML.T0110 AI Agent Tool Poisoning
+
+ATLAS ids are mapped to rules as the detection upgrade (`docs/plan-detection-v2.md`) adds and revises them.
 
 ## Rule mapping
 

@@ -40,6 +40,7 @@ Read `CLAUDE.md`, then `docs/plan.md`, then `DECISIONS.md`, then this file. For 
   - **C8b part 1 is done** (DECISIONS #153): team approvals (`crates/store/src/team/approvals.rs`, `TeamAnswer` in `crates/core/src/approval.rs`, `team_approvals_once` in `crates/cli/src/login.rs`, `web/src/pages/TeamApprovalsPage.tsx`).
   - **C8b part 2 is done** (DECISIONS #154): `crates/cli/src/managed.rs`, `crates/store/src/managed.rs`, `docs/managed-install.md`, `docs/mdm/`.
   - **C10 is done** (DECISIONS #155): `docs/phase-c-dod.md`.
+  - **Detection v2 is planned** (DECISIONS #175, `docs/plan-detection-v2.md`). D0 is done (MITRE ATLAS in the controls catalog); D1, the secrets engine, is next.
   - **Next:** whatever the maintainer reports from the open checks in `docs/phase-c-dod.md` → "Still open". Fix anything `hook-fields` shows as different when the maintainer reports.
 - **V1 Phases A and B are done** (see "Earlier handoff" below). Nothing in Phase C changes them yet.
 - **Read in this order:**
@@ -91,7 +92,7 @@ The "done when" for each milestone is in the plan's milestone table, and the Pha
 
 - **Step 1, research** (`docs/research/phase-c.md`):
   - hook capabilities of Claude Code, Codex CLI, Cursor and Gemini CLI, and of the candidates Windsurf, OpenCode, GitHub Copilot CLI and Devin CLI;
-  - how Gryph and Prismor approach enforcement, approvals, self-protection and SIEM (no code taken from either);
+  - how other hook-based tools approach enforcement, approvals, self-protection and SIEM (no code taken from either);
   - AARM's components and conformance requirements;
   - the SIEM targets, OCSF and Sigma.
 - **Step 2, design:** `docs/plan-phase-c.md` and DECISIONS #124–#136.

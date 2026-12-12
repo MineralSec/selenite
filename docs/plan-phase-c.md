@@ -6,7 +6,7 @@ _Status: **approved 2026-12-07, with every recommended decision adopted** (DECIS
 
 helmlock is **the security team's tool for AI coding agents.** It explains *why* an agent did something, asks the *right human* with that context, and lands in the SOC with the investigation already done.
 
-Gryph and Prismor already enforce policy before an action runs, ask for approval, keep signed audit trails, and (Prismor) export to SIEMs. Phase C matches those table stakes and differentiates on what only helmlock has:
+Other hook-based tools already enforce policy before an action runs, ask for approval, keep signed audit trails, and, in one case, export to SIEMs. Phase C matches those table stakes and differentiates on what only helmlock has:
 
 | Differentiator | What it means in Phase C |
 |---|---|
@@ -299,7 +299,7 @@ From the official docs (and source, where the agent is open source) as of 2026-1
 
 ## Approvals (C3)
 
-The signature feature. Both competitors can ask; neither tells the approver *why* the agent wants to do this. Gryph's approver sees the action and the rule; Prismor's native prompt shows the rule's reason and never learns who answered.
+The signature feature. Both competitors can ask; neither tells the approver *why* the agent wants to do this. Gryph's approver sees the action and the rule; another tool's native prompt shows the rule's reason and never learns who answered.
 
 ### Channels, in order
 
@@ -491,7 +491,7 @@ It prints the decision, every matched rule with its layer, the context facts use
 
 ### Delivery: off the hook path, durable, at least once
 
-- **Sinks read the store, never the hook.** A dispatcher keeps a cursor per sink over the store (decisions, approvals, findings, integrity events, and optionally actions), batches, sends, and advances the cursor only on success. A slow or dead sink can't delay a hook decision, by construction, and a test proves it. This is the main fix over Prismor, whose generic sinks run synchronously inside the hook with no retry.
+- **Sinks read the store, never the hook.** A dispatcher keeps a cursor per sink over the store (decisions, approvals, findings, integrity events, and optionally actions), batches, sends, and advances the cursor only on success. A slow or dead sink can't delay a hook decision, by construction, and a test proves it. This fixes a weakness of other tools, whose generic sinks run synchronously inside the hook with no retry.
 - **Where it runs:** in `helmlock up` on a laptop (plus `helmlock sinks flush` for machines that don't keep `up` running), and in `helmlock server` for teams. In team mode the **server** sends, so credentials stay in one place and events aren't duplicated; laptops send only if configured to.
 - **At least once,** with the helmlock event id as the idempotency key at every destination (Elastic `_id` with `create`, Splunk `dedup`, Sentinel `EventOriginalUid`). Retries use exponential backoff with jitter and honor `Retry-After`. Responses are classified per destination (research §4): configuration errors (bad token, wrong index or DCR) **pause** the sink and show it in the UI and `doctor`, instead of retrying forever; payload errors split the batch to isolate the bad event, which is quarantined.
 - **Bounded backlog:** past a configurable size or age, the oldest events are dropped and an `integrity.sink_backlog_dropped` event records how many.
@@ -580,7 +580,7 @@ One internal **canonical security event** (`schemas/security-event.v1.json`, doc
 
 ### Exemptions
 
-`helmlock exempt request --rule secret-read.env-file --scope project --for 7d --reason "…"` creates a request; an admin grants or denies it in the team UI; grants ship in the next signed bundle with their expiry; every event they affect carries the exemption id. Prismor keeps this workflow in its proprietary console; here it is free.
+`helmlock exempt request --rule secret-read.env-file --scope project --for 7d --reason "…"` creates a request; an admin grants or denies it in the team UI; grants ship in the next signed bundle with their expiry; every event they affect carries the exemption id. Other tools keep this workflow in a proprietary console; here it is free.
 
 ### Team approvals
 
@@ -659,7 +659,7 @@ The spool file name gains the agent (`spool/<agent>-<session>.jsonl`), since ses
 | `grants` | Scope, rule ids, action key, session, expiry, uses, approval id. |
 | `integrity_events` | Kind, agent, session, details, severity, time. |
 | `hook_installs` | Agent, scope, settings path, binary path and version, events, installed and removed times (for gap detection). |
-| `policy_snapshots` | Policy fingerprint → the compiled policy text as a blob, so every receipt points at exactly what was enforced (Prismor's "authority snapshot" idea). |
+| `policy_snapshots` | Policy fingerprint → the compiled policy text as a blob, so every receipt points at exactly what was enforced. |
 | `sink_cursors` | Per sink: cursor, last success, last error, backlog (C7). |
 | `canaries` | Canary files (C9). |
 
@@ -802,7 +802,7 @@ Each question went to the maintainer with a recommendation. On 2026-12-07 the ma
 | **D2** | **Fail-mode defaults** | **On a helmlock failure:** `observe`, `warn` and `guide` fail open; `ask` and `block` fail closed only when such a rule could apply to the event; self-protection always fails closed. **Agent-side fail-closed switches** (Claude Code `onFailure`, Codex `onFailure`, Cursor `failClosed`) are set on pre-execution hooks **once the user switches any rule to `block`**, and left off while only observing (otherwise a broken or half-removed install would block every tool call). |
 | **D3** | **Which agents to add** | **Add GitHub Copilot CLI** (C5). **Defer** OpenCode (needs a maintained TypeScript plugin, no hook timeout) and Devin CLI (no native ask, closed and undocumented history). **Windsurf is not feasible**: it is now Devin Desktop. **Later**, after a research pass: the Grok Build CLI (Cursor's new terminal agent) and Antigravity CLI. Fix the cross-agent misattribution in C1. |
 | **D4** | **First-class vs community SIEMs** | **Delivery, first-class** (CI mock receiver, documented manual run, maintained): Splunk HEC, Sentinel, Elastic, Datadog, syslog/CEF, OCSF, S3, OTLP, webhook (all nine, as the definition of done needs). **Detection content, first-class:** Splunk, Sentinel, Elastic. **Community:** Datadog Cloud SIEM, QRadar, Google SecOps, OpenSearch and others, through the Sigma rules and their pySigma backends, documented but not tested in CI. Amazon Security Lake: not in Phase C (Parquet and OCSF ≤ 1.3). |
-| **D7** | **Team approvals free?** | **Yes, free**, with the rest of the team server. It's the clearest wedge against Prismor, whose approval queue is proprietary. Enterprise stays SSO/SAML, SCIM, compliance report packs and a hosted service. |
+| **D7** | **Team approvals free?** | **Yes, free**, with the rest of the team server. It's a clear difference from tools whose approval queue is proprietary. Enterprise stays SSO/SAML, SCIM, compliance report packs and a hosted service. |
 
 ### Others
 

@@ -7,7 +7,7 @@ The design built on this is [../plan-phase-c.md](../plan-phase-c.md).
 ## Contents
 
 1. [Agent hooks](#1-agent-hooks): Claude Code, Codex CLI, Cursor, Gemini CLI; candidates Windsurf, OpenCode, GitHub Copilot CLI, Devin CLI
-2. [Competitors](#2-competitors-gryph-and-prismor): Gryph and Prismor
+2. [Competitors](#2-competitors-gryph-and-tool-b): Gryph and another open-core tool
 3. [AARM](#3-aarm)
 4. [SIEM targets](#4-siem-targets)
 5. [OCSF 1.8](#5-ocsf)
@@ -149,9 +149,9 @@ Docs: [hooks](https://geminicli.com/docs/hooks/), [hooks reference](https://gemi
 
 ---
 
-## 2. Competitors: Gryph and Prismor
+## 2. Competitors: Gryph and Tool B
 
-Read from their public repositories: [safedep/gryph](https://github.com/safedep/gryph) at `e66f138` (2026-11-21) and [PrismorSec/prismor](https://github.com/PrismorSec/prismor) at `b43046b` (2026-12-06). Both are Apache-2.0. This is a summary in our own words; no code was copied.
+Read from public sources: [safedep/gryph](https://github.com/safedep/gryph) at `e66f138` (2026-11-21), and another open-core tool, called Tool B here (2026-12-06). Both are Apache-2.0. This is a summary in our own words; no code was copied.
 
 ### Gryph (Go, fully open source, no team server)
 
@@ -169,22 +169,22 @@ Read from their public repositories: [safedep/gryph](https://github.com/safedep/
 - **SIEM:** none. Export is custom JSONL with a JSON Schema and export profiles (include, redact, keyed digest, drop); the only stream target is stdout. An OpenSearch example stack exists.
 - **Coverage table** is generated from code, tested, and dated per agent; a weekly CI job re-checks vendor docs.
 
-### Prismor (Python, open core)
+### Tool B (Python, open core)
 
 - **Positioning:** an "AI agent control plane with runtime security": hooks for about 25 agents, an MCP gateway, an LLM proxy, a sandbox, a local web dashboard. **The org console (policy signing, approval queue, exemptions, live telemetry, org audit log) is proprietary.**
-- **Policy** ([prismor-runtime.md](https://github.com/PrismorSec/prismor/blob/main/docs/prismor-runtime.md)): YAML regex rules per event type and field, plus a small custom `when:` expression language (a missing attribute makes the rule fire). **Tag rules** model the "lethal trifecta" (untrusted content, then a critical action), with "influence" (the command reuses text that was read) and cross-agent file provenance.
+- **Policy**: YAML regex rules per event type and field, plus a small custom `when:` expression language (a missing attribute makes the rule fire). **Tag rules** model the "lethal trifecta" (untrusted content, then a critical action), with "influence" (the command reuses text that was read) and cross-agent file provenance.
   - **Decisions:** `block`, `warn`/`log`, `step_up` (approval), `modify` (rewrite input), `instruct` (guidance). Deny wins. Per-rule `observe`/`enforce`, default **observe**; only self-protection blocks out of the box.
 - **Evaluation:** in a per-call Python hook process with a warm fork server to hide interpreter start-up (about 20 ms cited for the decision). A crashed hook in enforce mode denies, except for read-only tools.
-- **Approvals:** **native "ask"** on Claude Code, Copilot CLI, Qwen, Muse, Antigravity; on every other agent, `step_up` becomes a block. Prismor never learns who answered a native prompt; it infers approval from the next post event. Local one-shot `prismor approvals approve <id>` (needs a TTY) for blocked calls; the async queue is in the proprietary console.
-- **Self-protection** ([policy-layers-and-exemptions.md](https://github.com/PrismorSec/prismor/blob/main/docs/policy-layers-and-exemptions.md)): always-on **regex** rules (no shell parse), a password-gated "unlock" window for policy edits, hook-drift detection, a system install with root-owned config, signed org policy.
-- **Audit trail** ([audit-trail.md](https://github.com/PrismorSec/prismor/blob/main/docs/audit-trail.md), [telemetry-receipts.md](https://github.com/PrismorSec/prismor/blob/main/docs/telemetry-receipts.md), [attestation-bundle.md](https://github.com/PrismorSec/prismor/blob/main/docs/attestation-bundle.md)): a per-device hash chain with optional Ed25519 signatures; an "authority hash" snapshot of what was permitted; evidence packs signed over JCS; a published receipt spec with a ~50-line standalone verifier; an attestation bundle with a framework-coverage crosswalk. The signing key is readable by the user; a separate signer is "planned".
+- **Approvals:** **native "ask"** on Claude Code, Copilot CLI, Qwen, Muse, Antigravity; on every other agent, `step_up` becomes a block. It never learns who answered a native prompt; it infers approval from the next post event. A local one-shot approve command (needs a TTY) for blocked calls; the async queue is in the proprietary console.
+- **Self-protection**: always-on **regex** rules (no shell parse), a password-gated "unlock" window for policy edits, hook-drift detection, a system install with root-owned config, signed org policy.
+- **Audit trail**: a per-device hash chain with optional Ed25519 signatures; an "authority hash" snapshot of what was permitted; evidence packs signed over JCS; a published receipt spec with a ~50-line standalone verifier; an attestation bundle with a framework-coverage crosswalk. The signing key is readable by the user; a separate signer is "planned".
 - **Layers and exemptions:** a non-overridable floor, then org (signed overlay), project and repo exemption; packs can only tighten. Developers can add expiring local exceptions except for the floor and self-protection; time-boxed repo exemptions go through the proprietary console.
-- **SIEM** ([telemetry-sinks.md](https://github.com/PrismorSec/prismor/blob/main/docs/telemetry-sinks.md)): OTLP logs, webhook, Splunk HEC, Datadog, Elastic/OpenSearch, Sentinel (custom table via the Logs Ingestion API), S3, syslog (RFC 3164), file (JSON, CEF, OCSF). Format: **OCSF Detection Finding (2004), schema 1.1.0**, or minimal CEF. **Findings only** (blocked ones included). In source, generic sinks run **synchronously inside the hook**, 3 s timeout each, **no retry, no spool**, so a dead sink adds latency and loses events.
+- **SIEM**: OTLP logs, webhook, Splunk HEC, Datadog, Elastic/OpenSearch, Sentinel (custom table via the Logs Ingestion API), S3, syslog (RFC 3164), file (JSON, CEF, OCSF). Format: **OCSF Detection Finding (2004), schema 1.1.0**, or minimal CEF. **Findings only** (blocked ones included). In source, generic sinks run **synchronously inside the hook**, 3 s timeout each, **no retry, no spool**, so a dead sink adds latency and loses events.
 - **Residual risk:** per-mode "does not stop" statements; a benchmark generated from their own regression corpus (they say so).
 
 ### Side by side
 
-| | Gryph | Prismor | helmlock Phase C (proposed) |
+| | Gryph | Tool B | helmlock Phase C (proposed) |
 |---|---|---|---|
 | Policy | YAML + CEL over session context | YAML regex + `when:` + tag rules | TOML rules + named provenance conditions |
 | Default | policy off | observe | observe (self-protection on, D1) |
@@ -198,7 +198,7 @@ Read from their public repositories: [safedep/gryph](https://github.com/safedep/
 ### What to take from them
 
 - **Match:** deny-wins precedence; an always-on self-protection set; additive layering (files can only tighten); narrow, expiring, recorded exceptions; a generated, tested, dated coverage table; a bypass catalog with adversary tiers; "past the analysis budget, assume the worst"; bounded waits shorter than the agent's timeout.
-- **Differentiate:** approvals with the causal chain (neither has it); secret-fingerprint conditions (Gryph and Prismor both track session history, so don't claim to be the only "provenance-aware" tool; claim value-level secret tracking across sessions and agents); per-call hook-gap detection from transcripts; SIEM export from a durable outbox with every decision; team features (signed policy, approval queue, exemptions, chain-head anchoring) free and self-hosted.
+- **Differentiate:** approvals with the causal chain (neither has it); secret-fingerprint conditions (Gryph and Tool B both track session history, so don't claim to be the only "provenance-aware" tool; claim value-level secret tracking across sessions and agents); per-call hook-gap detection from transcripts; SIEM export from a durable outbox with every decision; team features (signed policy, approval queue, exemptions, chain-head anchoring) free and self-hosted.
 
 ---
 

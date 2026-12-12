@@ -105,3 +105,122 @@ url = "https://genai.owasp.org/agentic-applications-2026/asi09-human-agent-trust
 id = "ASI10"
 title = "Rogue Agents"
 url = "https://genai.owasp.org/agentic-applications-2026/asi10-rogue-agents/"
+
+[[framework]]
+id = "ATLAS"
+name = "MITRE ATLAS: Adversarial Threat Landscape for AI Systems (v2026.11)"
+url = "https://atlas.mitre.org/"
+verified = "2026-12-12"
+# Checked against the official data (mitre-atlas/atlas-data, dist/ATLAS-latest.yaml,
+# v2026.11, format 6.2.0). Titles here are the technique names, which are the
+# identifiers MITRE publishes; descriptions are on each url.
+
+[[framework.control]]
+id = "AML.T0010"
+title = "Supply Chain Compromise"
+url = "https://atlas.mitre.org/techniques/AML.T0010"
+
+[[framework.control]]
+id = "AML.T0050"
+title = "Command and Scripting Interpreter"
+url = "https://atlas.mitre.org/techniques/AML.T0050"
+
+[[framework.control]]
+id = "AML.T0051"
+title = "LLM Prompt Injection"
+url = "https://atlas.mitre.org/techniques/AML.T0051"
+
+[[framework.control]]
+id = "AML.T0051.001"
+title = "LLM Prompt Injection: Indirect"
+url = "https://atlas.mitre.org/techniques/AML.T0051.001"
+
+[[framework.control]]
+id = "AML.T0053"
+title = "AI Agent Tool Invocation"
+url = "https://atlas.mitre.org/techniques/AML.T0053"
+
+[[framework.control]]
+id = "AML.T0055"
+title = "Unsecured Credentials"
+url = "https://atlas.mitre.org/techniques/AML.T0055"
+
+[[framework.control]]
+id = "AML.T0072"
+title = "Cyber Communication Channel"
+url = "https://atlas.mitre.org/techniques/AML.T0072"
+
+[[framework.control]]
+id = "AML.T0075"
+title = "Enterprise Resource Discovery"
+url = "https://atlas.mitre.org/techniques/AML.T0075"
+
+[[framework.control]]
+id = "AML.T0080"
+title = "AI Agent Context Poisoning"
+url = "https://atlas.mitre.org/techniques/AML.T0080"
+
+[[framework.control]]
+id = "AML.T0080.000"
+title = "AI Agent Context Poisoning: Memory"
+url = "https://atlas.mitre.org/techniques/AML.T0080.000"
+
+[[framework.control]]
+id = "AML.T0081"
+title = "Modify AI Agent Configuration"
+url = "https://atlas.mitre.org/techniques/AML.T0081"
+
+[[framework.control]]
+id = "AML.T0083"
+title = "Credentials from AI Agent Configuration"
+url = "https://atlas.mitre.org/techniques/AML.T0083"
+
+[[framework.control]]
+id = "AML.T0084"
+title = "Discover AI Agent Configuration"
+url = "https://atlas.mitre.org/techniques/AML.T0084"
+
+[[framework.control]]
+id = "AML.T0086"
+title = "Exfiltration via AI Agent Tool Invocation"
+url = "https://atlas.mitre.org/techniques/AML.T0086"
+
+[[framework.control]]
+id = "AML.T0089"
+title = "Enterprise Environment Discovery"
+url = "https://atlas.mitre.org/techniques/AML.T0089"
+
+[[framework.control]]
+id = "AML.T0090"
+title = "OS Credential Dumping"
+url = "https://atlas.mitre.org/techniques/AML.T0090"
+
+[[framework.control]]
+id = "AML.T0091.000"
+title = "Use Alternate Authentication Material: Application Access Token"
+url = "https://atlas.mitre.org/techniques/AML.T0091.000"
+
+[[framework.control]]
+id = "AML.T0098"
+title = "AI Agent Tool Credential Harvesting"
+url = "https://atlas.mitre.org/techniques/AML.T0098"
+
+[[framework.control]]
+id = "AML.T0101"
+title = "Data Destruction via AI Agent Tool Invocation"
+url = "https://atlas.mitre.org/techniques/AML.T0101"
+
+[[framework.control]]
+id = "AML.T0105"
+title = "Escape to Host"
+url = "https://atlas.mitre.org/techniques/AML.T0105"
+
+[[framework.control]]
+id = "AML.T0109"
+title = "AI Supply Chain Rug Pull"
+url = "https://atlas.mitre.org/techniques/AML.T0109"
+
+[[framework.control]]
+id = "AML.T0110"
+title = "AI Agent Tool Poisoning"
+url = "https://atlas.mitre.org/techniques/AML.T0110"

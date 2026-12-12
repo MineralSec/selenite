@@ -108,7 +108,7 @@ mod tests {
     fn catalog_parses_with_verified_frameworks() {
         let c = catalog();
         let ids: Vec<&str> = c.iter().map(|f| f.id.as_str()).collect();
-        assert_eq!(ids, ["SOC2", "OWASP-ASI"]);
+        assert_eq!(ids, ["SOC2", "OWASP-ASI", "ATLAS"]);
         for f in c {
             assert!(f.url.starts_with("https://"));
             assert_eq!(f.verified.len(), 10, "verified is a date");
@@ -122,6 +122,14 @@ mod tests {
                 "ASI01", "ASI02", "ASI03", "ASI04", "ASI05", "ASI06", "ASI07", "ASI08", "ASI09",
                 "ASI10"
             ]
+        );
+        // MITRE ATLAS (v2026.11): technique ids, checked against MITRE's data.
+        let atlas = &c[2];
+        assert!(atlas.controls.iter().all(|t| t.id.starts_with("AML.T")));
+        assert!(check("ATLAS:AML.T0080.000").is_ok());
+        assert!(
+            check("ATLAS:AML.T0057").is_err(),
+            "removed from ATLAS in v2026.11"
         );
         let soc2: Vec<&str> = c[0].controls.iter().map(|c| c.id.as_str()).collect();
         assert_eq!(
